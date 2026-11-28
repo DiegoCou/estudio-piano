@@ -210,6 +210,7 @@ th:first-child,td:first-child,th:nth-child(2),td:nth-child(2){text-align:left}
 .pz .msg{font-size:17px}
 .pz .score{padding:6px 10px 10px;color:var(--ink);background:var(--paper)}
 .pz .score svg{display:block}
+.pz .score .abcjs-bar-number{fill:var(--acc);font-size:12px;font-style:normal}
 .pz .score .pcur{color:var(--acc)!important}
 .pz .score .pcur path{fill:var(--acc)}
 .pz .count{position:absolute;right:18px;top:62px;font:400 72px/1 "Young Serif",Georgia,serif;color:var(--acc);pointer-events:none}
@@ -321,7 +322,7 @@ th:first-child,td:first-child,th:nth-child(2),td:nth-child(2){text-align:left}
     </div>
     <div class="prog-card">
       <div><h2>Tu progreso</h2><p>Exporta los resultados de tus herramientas para revisarlos con Claude en una conversación.</p></div>
-      <button class="pri" data-export>Exportar progreso</button>
+      <button class="pri" data-export="">Exportar todo</button>
     </div>
     <p class="note-h">Si al pulsar «Conectar piano» sale un aviso de bloqueo, abre este archivo .html directamente en Chrome o Edge.</p>
   </div>
@@ -414,7 +415,7 @@ th:first-child,td:first-child,th:nth-child(2),td:nth-child(2){text-align:left}
     <div class="card">
       <h2>Tus notas más difíciles</h2>
       <ul class="hard" id="l-hard"></ul>
-      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px"><button class="pri" data-export>Exportar progreso</button><button id="l-reset">Borrar historial</button></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px"><button class="pri" data-export="lectura">Exportar progreso</button><button id="l-reset">Borrar historial</button></div>
     </div>
     <div class="card">
       <h2>Cómo usarlo</h2>
@@ -474,7 +475,7 @@ th:first-child,td:first-child,th:nth-child(2),td:nth-child(2){text-align:left}
       <h2>Historial de esta escala</h2>
       <div class="streak" id="e-streak"></div>
       <div class="scroll"><table id="e-hist"></table></div>
-      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px"><button class="pri" data-export>Exportar progreso</button><button id="e-clear">Borrar historial</button></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px"><button class="pri" data-export="escalas">Exportar progreso</button><button id="e-clear">Borrar historial</button></div>
     </div>
   </div>
 
@@ -537,7 +538,7 @@ th:first-child,td:first-child,th:nth-child(2),td:nth-child(2){text-align:left}
     <div class="card">
       <h2>Historial de esta pieza</h2>
       <div class="scroll"><table id="p-hist"></table></div>
-      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px"><button class="pri" data-export>Exportar progreso</button><button id="p-clear">Borrar historial</button></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px"><button class="pri" data-export="piezas">Exportar esta pieza</button><button id="p-clear">Borrar historial</button></div>
     </div>
   </div>
 
@@ -1166,15 +1167,16 @@ const cur=()=>all().find(p=>p.id===S.piece)||PIECES[0];
 
 /* ---------- partitura ---------- */
 let V=null,EV=[],NOTES=[],meta={};
-function abcText(){let t=cur().abc.replace(/^[TQ]:.*\n/gm,'');if(!S.reps)t=t.replace(/:\|/g,'|').replace(/\|:/g,'|').replace(/::/g,'|');return t}
+function abcText(){let t=cur().abc.replace(/^[TQ]:.*\n/gm,'').replace(/^(X:.*)$/m,'$1\n%%barnumbers 1');if(!S.reps)t=t.replace(/:\|/g,'|').replace(/\|:/g,'|').replace(/::/g,'|');return t}
 function tempo(){return S.tempos[S.piece]||cur().start||60}
 function load(){
   const P=cur();
   V=ABCJS.renderAbc($('score'),abcText(),{add_classes:true,responsive:'resize',staffwidth:760,foregroundColor:'currentColor',
-    wrap:{minSpacing:1.6,maxSpacing:2.6,preferredMeasuresPerLine:4},paddingtop:4,paddingbottom:4,paddingleft:4,paddingright:4})[0];
+    paddingtop:4,paddingbottom:4,paddingleft:4,paddingright:4})[0];
   const pick=V.getPickupLength?V.getPickupLength():0;
   const m=(V.getMeterFraction&&V.getMeterFraction())||{num:4,den:4};
   meta={num:m.num||4,den:m.den||4,pick,off:pick>0?0:1};
+  if(pick>0)$('score').querySelectorAll('.abcjs-bar-number').forEach(t=>{const n=parseInt(t.textContent,10);if(n)t.textContent=n-1});
   build();
   const maxM=Math.max(...EV.map(e=>e.m),1),minM=Math.min(...EV.map(e=>e.m),1);
   meta.minM=minM;meta.maxM=maxM;
@@ -1270,7 +1272,8 @@ function stopRun(silent){
   if(r&&r.mode==='rec'&&!silent)analyze(r,performance.now()-r.zeroP);
   else if(r&&!silent)say('Pulsa «Grabar» cuando quieras.');
 }
-function noteOn(p,v,t){if(run&&run.mode==='rec'){const x=t-run.zeroP;if(x>-run.bm)run.played.push({p,v,t:x,off:null})}}
+function noteOn(p,v,t){if(run&&run.mode==='rec'){const x=t-run.zeroP;if(x<=-run.bm)return;
+  const dup=run.played.find(n=>n.p===p&&n.off==null&&x-n.t<40);if(dup)return;run.played.push({p,v,t:x,off:null})}}
 function noteOff(p,t){if(run&&run.mode==='rec'){const x=t-run.zeroP;for(const n of run.played){if(n.p===p&&n.off==null){n.off=x;break}}}}
 
 /* ---------- análisis ---------- */
@@ -1279,10 +1282,15 @@ function analyze(r,stopT){
   const want=r.notes.filter(n=>S.hand==='B'||n.v===(S.hand==='R'?0:1)).sort((a,b)=>a.t-b.t||b.p-a.p);
   const reached=want.filter(n=>n.t<=stopT+tol);
   const P=r.played.map(x=>({...x,used:false}));
-  reached.forEach(n=>{let best=null;P.forEach(x=>{if(!x.used&&x.p===n.p&&Math.abs(x.t-n.t)<=win&&(!best||Math.abs(x.t-n.t)<Math.abs(best.t-n.t)))best=x});
-    if(best){best.used=true;n.hit=best;n.dt=best.t-n.t;n.st=Math.abs(n.dt)<=tol?'g':'a'}else n.st='r'});
+  const pass=(list,w)=>list.forEach(n=>{if(n.hit)return;let best=null;P.forEach(x=>{if(!x.used&&x.p===n.p&&Math.abs(x.t-n.t)<=w&&(!best||Math.abs(x.t-n.t)<Math.abs(best.t-n.t)))best=x});
+    if(best){best.used=true;n.hit=best;n.dt=best.t-n.t;n.st=Math.abs(n.dt)<=tol?'g':'a'}});
+  pass(reached,tol*1.5);pass(reached,Math.max(win,0.9*bm));reached.forEach(n=>{if(!n.hit)n.st='r'});
   want.filter(n=>!reached.includes(n)).forEach(n=>n.st='n');
-  const extra=P.filter(x=>!x.used&&x.t>-bm*0.5&&x.t<=stopT);
+  // no son errores: la otra mano (si grabas una sola), rebotes de la misma tecla, y lo que suena antes o después de la pieza
+  let otherHand=0;
+  if(S.hand!=='B'){const ov=S.hand==='R'?1:0;r.notes.filter(n=>n.v===ov).forEach(n=>{P.forEach(x=>{if(!x.used&&x.p===n.p&&Math.abs(x.t-n.t)<=win){x.used=true;otherHand++}})})}
+  P.forEach(x=>{if(!x.used&&P.some(y=>y!==x&&y.used&&y.p===x.p&&x.t-y.t>0&&x.t-y.t<150))x.used=true});
+  const extra=P.filter(x=>!x.used&&x.t>-bm*0.5&&x.t<=Math.min(stopT,r.end+bm*0.5));
   const hit=reached.filter(n=>n.hit),ontime=hit.filter(n=>n.st==='g');
   // tempo real por regresión
   let real=null;if(hit.length>=4){const xs=hit.map(n=>n.t),ys=hit.map(n=>n.hit.t),mx=xs.reduce((a,b)=>a+b)/xs.length,my=ys.reduce((a,b)=>a+b)/ys.length;
@@ -1314,8 +1322,10 @@ function analyze(r,stopT){
     miss.slice(0,2).forEach(n=>{const sub=o.extra.find(x=>Math.abs(x.t-n.t)<=win&&!x.cl);
       if(sub){sub.cl=1;out.push(['r',`En el ${mlab(o)} tocaste <b>${nm(sub.p)}</b> en vez de <b>${nm(n.p)}</b>${H(n.v)}.`])}
       else out.push(['r',`En el ${mlab(o)} no sonó el <b>${nm(n.p)}</b>${H(n.v)}.`])});
-    o.extra.filter(x=>!x.cl).slice(0,1).forEach(x=>out.push(['r',`Nota de más en el ${mlab(o)}: <b>${nm(x.p)}</b>.`]));
   });
+  const lone=order.flatMap(o=>o.extra.filter(x=>!x.cl).map(x=>`${nm(x.p)} (c. ${o.m}${o.pass>1?', '+o.pass+'.ª vez':''})`));
+  if(lone.length)out.push(['r',`Notas de más, que no están en la partitura: ${lone.slice(0,8).join(', ')}${lone.length>8?'…':''}.`]);
+  if(otherHand>2)out.push(['ok',`Has tocado también la ${S.hand==='R'?'mano izquierda':'mano derecha'}: esas notas no cuentan como error. Si quieres que se evalúen, elige «Las dos».`]);
   const offs=order.filter(o=>o.st!=='n'&&Math.abs(o.late)>tol);
   if(offs.length){const w=offs.sort((a,b)=>Math.abs(b.late)-Math.abs(a.late))[0];out.push(['a',`En el ${mlab(w)} vas ${w.late>0?'tarde':'adelantado'}: unos ${(Math.abs(w.late)/bm).toFixed(1).replace('.',',')} pulsos de media.`])}
   if(real&&Math.abs(real-tempo())/tempo()>0.08)out.push(['a',`Tu tempo real fue ${real}, no ${tempo()}: ${real<tempo()?'vas más despacio que el metrónomo':'te aceleras'}.`]);
@@ -1332,7 +1342,7 @@ function analyze(r,stopT){
   // fichas
   const T=(l,v,c,e)=>`<div><span>${l}</span><strong class="${c||''}">${v}</strong>${e?`<em>${e}</em>`:''}</div>`;
   $('tiles').innerHTML=T('Notas correctas',pct+' %',pct>=95?'good':pct>=80?'mid':'warn',`${hit.length} de ${reached.length}`)+
-    T('A tiempo',tpct+' %',tpct>=85?'good':tpct>=65?'mid':'warn')+T('Notas de más',extra.length,extra.length?'warn':'good')+
+    T('A tiempo',tpct+' %',tpct>=85?'good':tpct>=65?'mid':'warn')+T('Notas de más',extra.length,extra.length?'warn':'good','fuera de la partitura')+
     T('Tempo real',real||'–',real&&Math.abs(real-tempo())/tempo()<=0.08?'good':'mid',`de ${tempo()}`)+
     (longs.length?T('Notas largas',Math.round(100*held.length/longs.length)+' %',held.length===longs.length?'good':'mid','mantenidas'):'');
   $('meas').innerHTML=order.map(o=>`<b class="${o.st}" title="${mlab(o)}">${o.m}${o.pass>1?`<sup>${o.pass}</sup>`:''}</b>`).join('');$('meas').hidden=false;
@@ -1342,7 +1352,10 @@ function analyze(r,stopT){
     n:reached.length,ok:pct,ontime:tpct,extra:extra.length,missed:reached.filter(n=>n.st==='r').length,real,
     held:longs.length?Math.round(100*held.length/longs.length):null,
     bad:order.filter(o=>o.st==='r'||o.st==='a').map(o=>o.m+(o.pass>1?'('+o.pass+')':'')+(o.st==='r'?'R':'A')).slice(0,40),
-    issues:out.filter(x=>x[0]!=='ok').map(x=>x[1].replace(/<[^>]+>/g,'')).slice(0,7)});
+    issues:out.filter(x=>x[0]!=='ok').map(x=>x[1].replace(/<[^>]+>/g,'')).slice(0,7),
+    det:order.map(o=>{const h=o.notes.filter(n=>n.hit);return[o.m,o.pass,o.st,h.length,o.notes.length,h.length?+(o.late/bm).toFixed(2):null,
+      o.notes.filter(n=>n.st==='r').map(n=>nm(n.p)).join(' '),o.extra.map(x=>nm(x.p)).join(' ')]})});
+  if(hist.length>150)hist.forEach((x,i)=>{if(i<hist.length-60)delete x.det});
   save();renderHist();
 }
 
@@ -1473,9 +1486,11 @@ route();
   const NAMES=['Do','Re','Mi','Fa','Sol','La','Si'];
   const LSC={'':'sin escala',do:'Do mayor',sol:'Sol mayor',fa:'Fa mayor',re:'Re mayor',la:'La menor natural',lah:'La menor armónica',mi:'Mi menor natural',mih:'Mi menor armónica'};
   const CLEF={t:'Sol',b:'Fa',g:'Sol y Fa'};
-  function build(){
-    const eh=get('esc-hist')||[],lh=get('lect-hist')||[],ls=get('lect-stats')||{};
-    const L=[`# Progreso de piano (exportado ${fd(Date.now())})`,`Piano: Kawai ES60. Datos de las herramientas «Estudio de piano».`,''];
+  function build(kind){
+    const eh=get('esc-hist')||[],lh=get('lect-hist')||[],ls=get('lect-stats')||{},one=!!kind;
+    const T={escalas:'escalas',lectura:'lectura',piezas:'piezas'};
+    const L=[`# Progreso de piano${kind?' · '+T[kind]:''} (exportado ${fd(Date.now())})`,`Piano: Kawai ES60. Datos de las herramientas «Estudio de piano».`,''];
+    if(!kind||kind==='escalas'){
     L.push('## Analizador de escalas');
     if(!eh.length)L.push('Sin intentos grabados.');
     else{
@@ -1490,18 +1505,25 @@ route();
       L.push('','### Intentos (últimos 80, del más antiguo al más reciente)','fecha;escala;manos;oct;tempo;figura;metrónomo;regularidad;volumen;errores;desfase_manos_ms;completa;observaciones');
       eh.slice(-80).forEach(x=>L.push([fd(x.d),scName(x),HAND[x.hand],x.oct,x.bpm,x.npt==2?'corcheas':x.npt==1?'negras':'',x.met||'',x.reg,x.vol,x.errs,x.sync??'',x.partial?'no':'sí',(x.issues||[]).join(' | ')].join(';')));
     }
-    const ph=get('pz-hist')||[];
-    L.push('','## Piezas');
+    }
+    if(!kind||kind==='piezas'){
+    let ph=get('pz-hist')||[];const pid=one?((get('pz-set')||{}).piece||''):null;if(pid)ph=ph.filter(x=>x.piece===pid);
+    L.push('','## Piezas'+(pid&&ph.length?': '+ph[ph.length-1].name:''));
     if(!ph.length)L.push('Sin grabaciones.');
     else{
-      L.push('Notas correctas = notas de la partitura que sonaron (±0,65 pulsos). A tiempo = de esas, las que entraron a menos de 0,2 pulsos (mín. 90 ms). Compases con problemas: R = nota fallada o de más, A = pronto o tarde; (2) = segunda vez por la repetición.','');
+      L.push('Notas correctas = notas de la partitura que sonaron (hasta ±0,9 pulsos de margen). Las notas de la otra mano, cuando se graba una sola, no cuentan. A tiempo = de esas, las que entraron a menos de 0,2 pulsos (mín. 90 ms). Compases con problemas: R = nota fallada o de más, A = pronto o tarde; (2) = segunda vez por la repetición.','');
       L.push('### Resumen por pieza y manos');
       const g={};ph.forEach(x=>{const k=`${x.name} · ${HAND[x.hand]==='Juntas'?'Las dos':HAND[x.hand]}`;(g[k]=g[k]||[]).push(x)});
       Object.entries(g).forEach(([k,a])=>{const last=a.slice(-5),m=f=>Math.round(last.reduce((s,x)=>s+x[f],0)/last.length);
         L.push(`- ${k}: ${a.length} grabación${a.length===1?'':'es'}, del ${fd(a[0].d).slice(0,10)} al ${fd(a[a.length-1].d).slice(0,10)}. Últimas 5: ${m('ok')} % correctas, ${m('ontime')} % a tiempo. Tempo más alto con ≥95 % correctas: ${Math.max(0,...a.filter(x=>x.ok>=95).map(x=>x.tempo))||'–'}.`)});
-      L.push('','### Grabaciones (últimas 60)','fecha;pieza;manos;compases;repeticiones;metrónomo;tempo;tempo_real;notas;correctas_%;a_tiempo_%;de_más;falladas;notas_largas_%;completa;compases_con_problemas;observaciones');
+      const lt=ph[ph.length-1];
+      if(lt&&lt.det){L.push('','### Detalle de la última grabación ('+fd(lt.d)+', '+{R:'MD',L:'MI',B:'Las dos'}[lt.hand]+', tempo '+lt.tempo+')','compás;vez;estado;notas_bien;notas_total;desvío_medio_pulsos(+tarde,-pronto);no_sonaron;de_más');
+        lt.det.forEach(d=>L.push([d[0],d[1],{g:'bien',a:'pronto/tarde',r:'error',n:'no llegó'}[d[2]],d[3],d[4],d[5]??'',d[6],d[7]].join(';')))}
+      L.push('','### Grabaciones (últimas 60, la más reciente al final)','fecha;pieza;manos;compases;repeticiones;metrónomo;tempo;tempo_real;notas;correctas_%;a_tiempo_%;de_más;falladas;notas_largas_%;completa;compases_con_problemas;observaciones');
       ph.slice(-60).forEach(x=>L.push([fd(x.d),x.name,{R:'MD',L:'MI',B:'Las dos'}[x.hand],`${x.from}-${x.to}`,x.reps?'sí':'no',x.click?'sí':'no',x.tempo,x.real??'',x.n,x.ok,x.ontime,x.extra,x.missed,x.held??'',x.partial?'no':'sí',(x.bad||[]).join(' '),(x.issues||[]).join(' | ')].join(';')));
     }
+    }
+    if(!kind||kind==='lectura'){
     L.push('','## Entrenador de lectura');
     if(!lh.length)L.push('Sin rondas completas guardadas (las rondas «Sin fin» no se guardan).');
     else{
@@ -1515,10 +1537,12 @@ route();
       rows.sort((a,b)=>b.err/b.seen-a.err/a.seen||b.t-a.t).slice(0,15).forEach(r=>L.push([r.n,r.c,r.seen,r.err,Math.round(100*r.err/r.seen),r.t.toFixed(1)].join(';')));
       const tot=rows.reduce((s,r)=>s+r.seen,0);L.push(`Total de notas leídas: ${tot}.`);
     }
-    return L.join('\n');
+    }
+    return L.join('\n').replace(/^\n## /m,'## ');
   }
   const xp=$('xp');
-  document.addEventListener('click',e=>{if(e.target.closest('[data-export]')){$('xp-txt').value=build();$('xp-note').textContent='';xp.hidden=false;$('xp-copy').focus()}});
+  let kind='';
+  document.addEventListener('click',e=>{const b=e.target.closest('[data-export]');if(b){kind=b.dataset.export||'';$('xp-t').textContent={escalas:'Exportar escalas',lectura:'Exportar lectura',piezas:'Exportar esta pieza'}[kind]||'Exportar todo el progreso';$('xp-txt').value=build(kind);$('xp-note').textContent='';xp.hidden=false;$('xp-copy').focus()}});
   $('xp-close').addEventListener('click',()=>xp.hidden=true);
   xp.addEventListener('click',e=>{if(e.target===xp)xp.hidden=true});
   document.addEventListener('keydown',e=>{if(e.key==='Escape')xp.hidden=true});
@@ -1528,9 +1552,12 @@ route();
     catch(err){ta.focus();ta.select();try{document.execCommand('copy');$('xp-note').textContent='Copiado.'}catch(e2){$('xp-note').textContent='No he podido copiar solo: el texto está seleccionado, cópialo con Ctrl+C o manteniendo pulsado.'}}
   });
   $('xp-dl').addEventListener('click',()=>{
-    try{const data={exportado:new Date().toISOString(),escalas:get('esc-hist')||[],piezas:get('pz-hist')||[],lectura_rondas:get('lect-hist')||[],lectura_notas:get('lect-stats')||{}};
+    try{const pid=(get('pz-set')||{}).piece,data={exportado:new Date().toISOString()};
+      if(!kind||kind==='escalas')data.escalas=get('esc-hist')||[];
+      if(!kind||kind==='piezas')data.piezas=(get('pz-hist')||[]).filter(x=>!kind||x.piece===pid);
+      if(!kind||kind==='lectura'){data.lectura_rondas=get('lect-hist')||[];data.lectura_notas=get('lect-stats')||{}}
       const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,1)],{type:'application/json'}));
-      a.download=`progreso-piano-${new Date().toISOString().slice(0,10)}.json`;document.body.appendChild(a);a.click();a.remove();
+      a.download=`progreso-piano${kind?'-'+kind:''}-${new Date().toISOString().slice(0,10)}.json`;document.body.appendChild(a);a.click();a.remove();
       $('xp-note').textContent='Descarga iniciada. Si no aparece, usa «Copiar texto».'}
     catch(e){$('xp-note').textContent='Este visor no permite descargas. Usa «Copiar texto».'}
   });
