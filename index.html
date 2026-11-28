@@ -511,6 +511,7 @@ th:first-child,td:first-child,th:nth-child(2),td:nth-child(2){text-align:left}
     <span class="grp">Compases <input class="bar" type="number" id="p-from" min="1" aria-label="Desde el compás"> a <input class="bar" type="number" id="p-to" min="1" aria-label="Hasta el compás"></span>
     <label class="chk"><input type="checkbox" id="p-reps" checked> Con repeticiones</label>
     <label class="chk"><input type="checkbox" id="p-click" checked> Metrónomo</label>
+    <label class="chk"><input type="checkbox" id="p-cursor"> Marcar en azul la nota actual</label>
     <label class="chk" id="p-accw"><input type="checkbox" id="p-accomp"> Que suene la otra mano</label>
   </div>
 
@@ -1157,7 +1158,7 @@ V:2 clef=bass
 
 const NM=['Do','Do♯','Re','Mi♭','Mi','Fa','Fa♯','Sol','Sol♯','La','Si♭','Si'];
 const nm=p=>NM[p%12]+(Math.floor(p/12)-1);
-const S={piece:'auclair',hand:'R',reps:true,click:true,accomp:false,tempos:{},range:{}};
+const S={cursor:true,piece:'auclair',hand:'R',reps:true,click:true,accomp:false,tempos:{},range:{}};
 try{Object.assign(S,JSON.parse(localStorage.getItem('pz-set')||'{}'))}catch(e){}
 let custom=[];try{custom=JSON.parse(localStorage.getItem('pz-custom')||'[]')}catch(e){}
 let hist=[];try{hist=JSON.parse(localStorage.getItem('pz-hist')||'[]')}catch(e){}
@@ -1256,7 +1257,7 @@ function tick(){
     if(run.mode==='rec'&&run.idx===0)say('Grabando…');
     while(run.idx<run.evs.length&&run.evs[run.idx].ms<=t){
       run.lastEl.forEach(el=>el.classList.remove('pcur'));
-      const ev=run.evs[run.idx];run.lastEl=ev.els;ev.els.forEach(el=>el.classList.add('pcur'));
+      const ev=run.evs[run.idx];if(S.cursor){run.lastEl=ev.els;ev.els.forEach(el=>el.classList.add('pcur'))}
       if(ev.line!==run.line){run.line=ev.line;toLine(ev.line)}
       run.idx++;
     }
@@ -1380,7 +1381,7 @@ function renderPieces(){
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function sync(){
   document.querySelectorAll('#p-hand button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S.hand));
-  $('reps').checked=S.reps;$('click').checked=S.click;$('accomp').checked=S.accomp;$('accw').style.display=S.hand==='B'?'none':'';
+  $('cursor').checked=S.cursor;$('reps').checked=S.reps;$('click').checked=S.click;$('accomp').checked=S.accomp;$('accw').style.display=S.hand==='B'?'none':'';
   $('tempo').value=tempo();const P=cur();
   $('thint').innerHTML=P.start?`Para empezar: ${P.start}${P.goal&&P.goal!==P.start?` · objetivo: ${P.goal}`:''}`+(tempo()!==P.start?` <button id="p-tuse">Usar ${P.start}</button>`:''):'';
 }
@@ -1403,6 +1404,7 @@ $('thint').addEventListener('click',e=>{if(e.target.id==='p-tuse')setT(cur().sta
 const rng=()=>{let f=+$('from').value,t=+$('to').value;f=Math.max(meta.minM,Math.min(meta.maxM,f||meta.minM));t=Math.max(f,Math.min(meta.maxM,t||meta.maxM));$('from').value=f;$('to').value=t;S.range[S.piece]={from:f,to:t};save()};
 $('from').addEventListener('change',rng);$('to').addEventListener('change',rng);
 $('reps').addEventListener('change',e=>{S.reps=e.target.checked;changed(true)});
+$('cursor').addEventListener('change',e=>{S.cursor=e.target.checked;save();if(!S.cursor)$('score').querySelectorAll('.pcur').forEach(el=>el.classList.remove('pcur'))});
 $('click').addEventListener('change',e=>{S.click=e.target.checked;save()});
 $('accomp').addEventListener('change',e=>{S.accomp=e.target.checked;save()});
 $('listen').addEventListener('click',()=>startRun('play'));
