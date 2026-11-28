@@ -1193,7 +1193,7 @@ function build(){
   const raws=[...new Set(tc.noteTimings.filter(e=>e.type==='event').map(e=>e.measureNumber))].sort((a,b)=>a-b),MN=new Map(raws.map((r,i)=>[r,i+meta.off]));
   tc.noteTimings.forEach(e=>{
     if(e.type!=='event')return;
-    const ev={ms:e.milliseconds,m:MN.get(e.measureNumber),els:[].concat(...(e.elements||[]).map(g=>[...g])),start:!!e.measureStart};
+    const ev={line:e.line,ms:e.milliseconds,m:MN.get(e.measureNumber),els:[].concat(...(e.elements||[]).map(g=>[...g])),start:!!e.measureStart};
     ev.i=EV.length;EV.push(ev);
     (e.midiPitches||[]).forEach(mp=>{
       let v=key.get(Math.round(e.milliseconds)+'_'+mp.pitch);if(v==null)v=mp.pitch>=60?0:1;
@@ -1241,7 +1241,8 @@ function startRun(mode){
   if(wantClick){const startBeat=firstIsPick?num-pickBeats:0;for(let k=0;k*bm<=end+1;k++)click(zeroA+k*bm/1000,(k+startBeat)%num===0)}
   if(mode==='play')notes.forEach(n=>tone(zeroA+n.t/1000,n.p,n.d/1000));
   if(mode==='rec'&&S.accomp&&S.hand!=='B'){const other=S.hand==='R'?1:0;notes.filter(n=>n.v===other).forEach(n=>tone(zeroA+n.t/1000,n.p,n.d/1000))}
-  run={mode,evs:evs.map(e=>({...e,ms:e.ms-off})),notes,end,zeroP,p0,cnt,bm,played:[],idx:0,from:+$('from').value,to:+$('to').value,lastEl:[]};
+  toLine(evs[0].line);
+  run={line:evs[0].line,mode,evs:evs.map(e=>({...e,ms:e.ms-off})),notes,end,zeroP,p0,cnt,bm,played:[],idx:0,from:+$('from').value,to:+$('to').value,lastEl:[]};
   $('record').disabled=$('listen').disabled=true;$('stop').disabled=false;
   say(mode==='rec'?'Escucha la cuenta y entra en el primer tiempo.':'Escuchando…');
   $('legend').hidden=true;$('meas').hidden=true;
@@ -1256,12 +1257,21 @@ function tick(){
     while(run.idx<run.evs.length&&run.evs[run.idx].ms<=t){
       run.lastEl.forEach(el=>el.classList.remove('pcur'));
       const ev=run.evs[run.idx];run.lastEl=ev.els;ev.els.forEach(el=>el.classList.add('pcur'));
-      if(ev.els[0]&&run.idx>0&&ev.start){const r=ev.els[0].getBoundingClientRect();if(r.bottom>innerHeight-40||r.top<60)ev.els[0].scrollIntoView({block:'center',behavior:'smooth'})}
+      if(ev.line!==run.line){run.line=ev.line;toLine(ev.line)}
       run.idx++;
     }
     if(t>run.end+run.bm*0.9){stopRun(false);return}
   }
   raf=requestAnimationFrame(tick);
+}
+// coloca la línea que se está tocando arriba de la pantalla, para ver siempre la siguiente
+function toLine(l){
+  const els=$('score').querySelectorAll('.abcjs-l'+l);if(!els.length)return;
+  let top=Infinity;els.forEach(el=>{const r=el.getBoundingClientRect();if(r.height&&r.top<top)top=r.top});
+  if(top===Infinity)return;
+  const bar=document.querySelector('.bar'),off=(bar?bar.getBoundingClientRect().height:0)+12;
+  const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  window.scrollTo({top:Math.max(0,scrollY+top-off),behavior:rm?'auto':'smooth'});
 }
 function stopRun(silent){
   cancelAnimationFrame(raf);
