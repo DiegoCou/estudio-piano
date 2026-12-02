@@ -510,6 +510,7 @@ th:first-child,td:first-child,th:nth-child(2),td:nth-child(2){text-align:left}
   <div class="ctl">
     <span class="grp">Compases <input class="bar" type="number" id="p-from" min="1" aria-label="Desde el compás"> a <input class="bar" type="number" id="p-to" min="1" aria-label="Hasta el compás"></span>
     <label class="chk"><input type="checkbox" id="p-reps" checked> Con repeticiones</label>
+    <label class="chk" id="p-ornw"><input type="checkbox" id="p-orn"> Con adornos</label>
     <label class="chk"><input type="checkbox" id="p-click" checked> Metrónomo</label>
     <label class="chk"><input type="checkbox" id="p-cursor"> Marcar en azul la nota actual</label>
     <label class="chk" id="p-accw"><input type="checkbox" id="p-accomp"> Que suene la otra mano</label>
@@ -1166,12 +1167,89 @@ V:2 clef=bass
 [V:1] [K:clef=bass] (C,4- C,E,_A,B, | [K:clef=treble] C_A,EB c_Ae"_dim."b | c'gb_a g2 ^f) z |
 [V:2] (C,,4- C,,E,,_A,,B,, | C,_A,,E,B, [K:clef=treble] C_A,EB | cGB_A G2 ^F) z |
 [V:1] z (^fgf ^ef (3a g_e | e3/2d/ (3=fed d2) z2 | z4 (c3 G | B8) |]
-[V:2] [K:clef=treble] z (^FGF ^EF (3AG_E | E3/2D/ (3=FED D2) z2 [K:clef=bass] | z4 !accent![E,G,C]4 | !arpeggio![G,DE]8 |]`}
+[V:2] [K:clef=treble] z (^FGF ^EF (3AG_E | E3/2D/ (3=FED D2) z2 [K:clef=bass] | z4 !accent![E,G,C]4 | !arpeggio![G,DE]8 |]`},
+{id:'minuetogm',name:'Minueto en Sol menor',start:60,goal:100,abc:`X:10
+T:Minueto en Sol menor (BWV Anh. 115)
+M:3/4
+L:1/8
+Q:1/4=60
+K:Gm
+%%score {1 2}
+V:1 clef=treble
+V:2 clef=bass
+[V:1] |: b2 a2 g2 | a2 d2 d2 | g2 GABc | d6 |
+[V:2] |: G,6 | F,6 | E,6 | D,2 DCB,A, |
+[V:1] e2 fedc | d2 edcB | c2 dcBc | !uppermordent!A6 |
+[V:2] [G,B,]4 A,2 | B,4 G,2 | A,2 ^F,2 G,2 | D,2 DCB,A, |
+[V:1] b2 !uppermordent!a2 g2 | a2 d2 d2 | g2 GABc | d6 |
+[V:2] G,6 | F,6 | E,6 | D,2 DC=B,A, |
+[V:1] !mordent!f2 gfed | e2 fedc | d2 g2 !uppermordent!c2 | [DGB]6 :|
+[V:2] [=B,D]4 G,2 | C2 A,2 F,2 | B,2 E,2 [F,A,]2 | B,2 B,,4 :|
+[V:1] |: d2 Bcd=e | f2 g2 a2 | b2 gabg | a2 ga f2 |
+[V:2] |: B,6 | A,2 G,2 F,2 | G,2 =E,2 C,2 | F,4 z2 |
+[V:1] FGABcd | e2 !uppermordent!d2 c2 | f2 B2 A2 | B6 |
+[V:2] A,2 G,2 F,2 | G,2 F,2 E,2 | D,2 E,2 F,2 | B,,2 D2 C2 |
+[V:1] G2 dc d2 | G2 ed e2 | Gd^Fc GB | A4 z2 |
+[V:2] [=B,D]6 | C6 | B,2 A,2 G,2 | D2 A,G, ^F,=E, |
+[V:1] D=E^FGAB | c2 B2 A2 | !uppermordent!Bc/d/ G2 ^F2 | [DGB]6 :|
+[V:2] D,4 z2 | E,2 D,2 C,2 | B,,2 C,2 D,2 | G,2 G,,4 :|`},
+{grp:'Lectura · lote 1',id:'lightly',name:'Lectura 1 · Lightly Row',start:50,goal:60,abc:`X:11
+T:Lightly Row
+M:4/4
+L:1/4
+Q:1/4=50
+K:C
+%%score {1 2}
+V:1 clef=treble
+V:2 clef=bass
+[V:1] !5!G E E2 | F D D2 | C D E F | G G G2 |
+[V:2] !5!C,4 | B,,4 | C,4 | E,4 |
+[V:1] G E E2 | F D D2 | C E G G | C4 |]
+[V:2] C,4 | B,,4 | C,4 | C,4 |]`},
+{grp:'Lectura · lote 1',id:'martinillo',name:'Lectura 2 · Martinillo',start:50,goal:60,abc:`X:12
+T:Martinillo
+M:4/4
+L:1/4
+Q:1/4=50
+K:C
+%%score {1 2}
+V:1 clef=treble
+V:2 clef=bass
+[V:1] !1!C D E C | C D E C | E F G2 | E F G2 |
+[V:2] !5!C,4 | E,4 | !1!G,4 | E,4 |
+[V:1] !4!G/!5!A/G/F/ E !1!C | G/A/G/F/ E C | z4 | z4 |]
+[V:2] C,4 | C,4 | !1!C, !5!G,, !1!C,2 | C, G,, C,2 |]`},
+{grp:'Lectura · lote 1',id:'otono',name:'Lectura 3 · Canción de otoño',start:50,goal:60,abc:`X:13
+T:Canción de otoño
+M:3/4
+L:1/4
+Q:1/4=50
+K:Am
+%%score {1 2}
+V:1 clef=treble
+V:2 clef=bass
+[V:1] !5!e2 d | c B A | B2 c | B3 |
+[V:2] !5!A,,3 | C,3 | !1!E,3 | E,3 |
+[V:1] e2 d | c B A | c2 B | !1!A3 |]
+[V:2] A,,3 | D,3 | E,3 | A,,3 |]`},
+{grp:'Lectura · lote 1',id:'marcha',name:'Lectura 4 · Marcha del héroe',start:50,goal:60,abc:`X:14
+T:Marcha del héroe
+M:4/4
+L:1/4
+Q:1/4=50
+K:C
+%%score {1 2}
+V:1 clef=treble
+V:2 clef=bass
+[V:1] !1!C E G2 | G F E2 | F E D C | D4 |
+[V:2] !5!C,2 E,2 | C,4 | F,2 !1!G,2 | !5!B,,4 |
+[V:1] C E G2 | F G F E | D E D2 | C4 |]
+[V:2] C,2 E,2 | F,2 C,2 | B,,4 | C,4 |]`}
 ];
 
 const NM=['Do','Do♯','Re','Mi♭','Mi','Fa','Fa♯','Sol','Sol♯','La','Si♭','Si'];
 const nm=p=>NM[p%12]+(Math.floor(p/12)-1);
-const S={cursor:true,piece:'auclair',hand:'R',reps:true,click:true,accomp:false,tempos:{},range:{}};
+const S={orn:false,cursor:true,piece:'auclair',hand:'R',reps:true,click:true,accomp:false,tempos:{},range:{}};
 try{Object.assign(S,JSON.parse(localStorage.getItem('pz-set')||'{}'))}catch(e){}
 let custom=[];try{custom=JSON.parse(localStorage.getItem('pz-custom')||'[]')}catch(e){}
 let hist=[];try{hist=JSON.parse(localStorage.getItem('pz-hist')||'[]')}catch(e){}
@@ -1181,7 +1259,7 @@ const cur=()=>all().find(p=>p.id===S.piece)||PIECES[0];
 
 /* ---------- partitura ---------- */
 let V=null,EV=[],NOTES=[],meta={};
-function abcText(){let t=cur().abc.replace(/^[TQ]:.*\n/gm,'').replace(/^(X:.*)$/m,'$1\n%%barnumbers 1');if(!S.reps)t=t.replace(/:\|/g,'|').replace(/\|:/g,'|').replace(/::/g,'|');return t}
+function abcText(){let t=cur().abc.replace(/^[TQ]:.*\n/gm,'').replace(/^(X:.*)$/m,'$1\n%%barnumbers 1');if(!S.orn)t=t.replace(/!(upper)?mordent!|!trill!/g,'');if(!S.reps)t=t.replace(/:\|/g,'|').replace(/\|:/g,'|').replace(/::/g,'|');return t}
 function tempo(){return S.tempos[S.piece]||cur().start||60}
 function load(){
   const P=cur();
@@ -1386,7 +1464,8 @@ function analyze(r,stopT){
 /* ---------- interfaz ---------- */
 function say(h){$('msg').innerHTML=h}
 function renderPieces(){
-  $('piece').innerHTML='<optgroup label="Tus partituras">'+PIECES.map(p=>`<option value="${p.id}">${p.name}</option>`).join('')+'</optgroup>'+
+  const gs=[...new Set(PIECES.map(p=>p.grp||'Tus partituras'))];
+  $('piece').innerHTML=gs.map(g=>`<optgroup label="${g}">`+PIECES.filter(p=>(p.grp||'Tus partituras')===g).map(p=>`<option value="${p.id}">${p.name}</option>`).join('')+'</optgroup>').join('')+
     (custom.length?'<optgroup label="Añadidas por ti">'+custom.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('')+'</optgroup>':'');
   $('piece').value=cur().id;
   $('mine').innerHTML=custom.map(p=>`<li><span>${esc(p.name)}</span><button data-del="${p.id}">Quitar</button></li>`).join('');
@@ -1394,7 +1473,7 @@ function renderPieces(){
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function sync(){
   document.querySelectorAll('#p-hand button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S.hand));
-  $('cursor').checked=S.cursor;$('reps').checked=S.reps;$('click').checked=S.click;$('accomp').checked=S.accomp;$('accw').style.display=S.hand==='B'?'none':'';
+  $('cursor').checked=S.cursor;$('orn').checked=S.orn;$('ornw').style.display=/!(upper)?mordent!|!trill!/.test(cur().abc)?'':'none';$('reps').checked=S.reps;$('click').checked=S.click;$('accomp').checked=S.accomp;$('accw').style.display=S.hand==='B'?'none':'';
   $('tempo').value=tempo();const P=cur();
   $('thint').innerHTML=P.start?`Para empezar: ${P.start}${P.goal&&P.goal!==P.start?` · objetivo: ${P.goal}`:''}`+(tempo()!==P.start?` <button id="p-tuse">Usar ${P.start}</button>`:''):'';
 }
@@ -1416,6 +1495,7 @@ $('tempo').addEventListener('change',e=>setT(+e.target.value));
 $('thint').addEventListener('click',e=>{if(e.target.id==='p-tuse')setT(cur().start)});
 const rng=()=>{let f=+$('from').value,t=+$('to').value;f=Math.max(meta.minM,Math.min(meta.maxM,f||meta.minM));t=Math.max(f,Math.min(meta.maxM,t||meta.maxM));$('from').value=f;$('to').value=t;S.range[S.piece]={from:f,to:t};save()};
 $('from').addEventListener('change',rng);$('to').addEventListener('change',rng);
+$('orn').addEventListener('change',e=>{S.orn=e.target.checked;changed(true)});
 $('reps').addEventListener('change',e=>{S.reps=e.target.checked;changed(true)});
 $('cursor').addEventListener('change',e=>{S.cursor=e.target.checked;save();if(!S.cursor)$('score').querySelectorAll('.pcur').forEach(el=>el.classList.remove('pcur'))});
 $('click').addEventListener('change',e=>{S.click=e.target.checked;save()});
